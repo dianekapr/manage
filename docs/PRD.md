@@ -37,7 +37,7 @@ Storefront, marketplace, multi-vendor, multi-tenant, payment gateway, scraping, 
 | Purchases | Multi-card purchases, cost allocation, receiving | 1 |
 | Inventory | Grid/table, detail, images, filters, CSV | 1 |
 | Dashboard | Stock counts, value, spending, recent activity | 1, extended in 2 |
-| Settings | Thresholds, fee presets, upload limit | 1 |
+| Settings | Thresholds and upload limit (1); fee presets (2) | 1 / 2 |
 | Sales & Orders | One card per order, completion snapshots, payout | 2 |
 | Finance | Expenses, finance dashboard, aging | 2 |
 | Analytics | Profit, ROI, sell-through, conversion | 3 |

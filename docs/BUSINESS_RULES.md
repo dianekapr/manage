@@ -1,6 +1,6 @@
 # Business Rules
 
-Rules marked **[A]** are assumptions that fill a gap in the specification. Those marked **[A, confirm]** materially affect money or behaviour and need the owner's decision.
+Rules marked **[A]** are assumptions that fill a gap in the specification. Those marked **[A, confirmed]** materially affect money or behaviour; the owner approved them on 2026-12-30.
 
 ## Money and dates
 
@@ -20,18 +20,20 @@ maxSellerPrice     = estimatedSellingPrice - estimatedSellingCosts
                      - estimatedAcquisitionCost - minimumNetProfit
 ```
 
-**Benchmark [A, confirm]:** the mean market price is the benchmark. The estimated selling price is pre-filled from the mean and stays editable. Entering a price above the mean shows a warning. Median is shown for comparison only.
+**Benchmark [A, confirmed]:** the mean market price is the benchmark. The estimated selling price is pre-filled from the mean and stays editable. Entering a price above the mean shows a warning. Median is shown for comparison only.
 
 **Recommendation**, first match wins:
 
-1. `REVIEW` — **[A, confirm]** any of: mean missing; estimated selling price missing; fewer than 3 comparable listings; research date older than 30 days; median differs from mean by more than 25%.
+1. `REVIEW` — **[A, confirmed]** any of: mean missing; estimated selling price missing; fewer than 3 comparable listings; research date older than 30 days; median differs from mean by more than 25%.
 2. `BUY` — estimatedNetProfit ≥ minimum (default Rp14,000; exactly Rp14,000 is BUY).
-3. `NEGOTIATE` — **[A, confirm]** maxSellerPrice ≥ 70% of the asking price (a discount of up to 30% would make it work).
+3. `NEGOTIATE` — **[A, confirmed]** maxSellerPrice ≥ 70% of the asking price (a discount of up to 30% would make it work).
 4. `SKIP` — otherwise.
 
 All numbers in rules 1 and 3 are editable settings.
 
 **Wishlist:** "wished by" above 50 (51 or more) is labelled as meeting the demand screen. At or below 50 is labelled low demand. It never changes the recommendation.
+
+**Stored result [A]:** the recommendation is what was true when the candidate was saved. It does not turn into REVIEW later as the research ages. Editing and saving re-evaluates with current settings and clears any override. A candidate on a purchase cannot be edited.
 
 **Override:** any recommendation can be overridden with a required reason. The computed one is kept.
 
@@ -47,8 +49,8 @@ finalHpp            = purchasePrice + directAcquisitionCost + allocatedSharedCos
 
 - **[A]** Rounding uses largest remainder: floor each share, then give the leftover rupiah one at a time to the largest fractional parts, ties to the lowest line number. The shares always sum to the shared cost.
 - **[A]** If every purchase price is 0, the shared cost is split equally by the same method.
-- **[A, confirm]** Allocation is recalculated while the purchase is DRAFT or ORDERED, and locked at the first receipt. After that, prices and shared costs cannot be edited.
-- **[A, confirm]** If an item never arrives: cancelled before any receipt, costs are reallocated over the remaining items. Cancelled after the lock, received items keep their HPP, and any money not refunded for the missing item is recorded as an expense.
+- **[A, confirmed]** Allocation is recalculated while the purchase is DRAFT or ORDERED, and locked at the first receipt. After that, prices and shared costs cannot be edited.
+- **[A, confirmed]** If an item never arrives: cancelled before any receipt, costs are reallocated over the remaining items. Cancelled after the lock, received items keep their HPP, and any money not refunded for the missing item is recorded as an expense.
 
 Status:
 
@@ -76,6 +78,8 @@ Receiving an item creates its inventory item in the same transaction. A unique c
 - Purchase price and HPP are never edited after creation.
 - **[A]** SKU format `PC-000001`, never reused.
 
+**Write-off [A]:** moving a card to CANCELLED removes it from stock and inventory value. No expense or loss is recorded automatically; Phase 2 should decide how write-offs affect profit.
+
 ## Orders
 
 One order, one card. A database index allows at most one order per item that is not CANCELLED or REFUNDED.
@@ -101,12 +105,12 @@ roi       = netProfit / hppAtSale * 100
 - Snapshots are written at completion. A completed order's money fields are read-only; only payout status and notes can change.
 - Fee presets only pre-fill new orders.
 
-**Refunds [A, confirm]:** full refunds only. A refunded order leaves realized revenue and profit. The fees and costs you did not get back are entered as `refundLoss` and deducted in the month of the refund. This means the original month's totals change after a refund.
+**Refunds [A, confirmed]:** full refunds only. A refunded order leaves realized revenue and profit. The fees and costs you did not get back are entered as `refundLoss` and deducted in the month of the refund. This means the original month's totals change after a refund.
 
 ## Expenses and double counting
 
 - Operating expenses are separate from acquisition costs and order selling costs.
-- **[A, confirm]** Bulk packaging or supply purchases can be marked "covered by per-order costs". They count as cash spent but are not deducted from profit again. The flag defaults on for PACKAGING and SHIPPING_SUPPLIES.
+- **[A, confirmed]** Bulk packaging or supply purchases can be marked "covered by per-order costs". They count as cash spent but are not deducted from profit again. The flag defaults on for PACKAGING and SHIPPING_SUPPLIES.
 - **[A]** Expenses are voided, not deleted.
 
 ```

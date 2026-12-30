@@ -8,6 +8,7 @@ storage/photocard-images/*
 !storage/photocard-images/.gitkeep
 backups/
 test-results/
+test-results-images/
 playwright-report/
 coverage/
 *.log

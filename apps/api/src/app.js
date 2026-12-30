@@ -6,6 +6,13 @@ import { config } from "./config.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { checkOrigin, requireAuth, requireCsrf } from "./middleware/security.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import catalogRoutes from "./modules/catalog/catalog.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import inventoryRoutes from "./modules/inventory/inventory.routes.js";
+import marketRoutes from "./modules/market/market.routes.js";
+import purchasesRoutes from "./modules/purchases/purchases.routes.js";
+import settingsRoutes from "./modules/settings/settings.routes.js";
+import sourcingRoutes from "./modules/sourcing/sourcing.routes.js";
 import { db } from "./services/db.js";
 import { logger } from "./utils/logger.js";
 
@@ -30,6 +37,14 @@ export function createApp() {
 
   // Everything registered below this line requires a session.
   app.use("/api", requireAuth, requireCsrf);
+
+  app.use("/api/catalog", catalogRoutes);
+  app.use("/api/dashboard", dashboardRoutes);
+  app.use("/api/inventory", inventoryRoutes);
+  app.use("/api/market", marketRoutes);
+  app.use("/api/purchases", purchasesRoutes);
+  app.use("/api/settings", settingsRoutes);
+  app.use("/api/sourcing", sourcingRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

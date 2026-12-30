@@ -1,14 +1,27 @@
-/** Browser-side call to the API. Throws an Error with a readable message. */
-export async function apiPost(path, body, csrfToken) {
+/** Browser-side calls to the API. Errors carry a readable message and field errors. */
+async function request(method, path, { body, csrfToken, form } = {}) {
   const res = await fetch(`/api${path}`, {
-    method: "POST",
+    method,
     headers: {
-      "Content-Type": "application/json",
+      ...(body !== undefined && { "Content-Type": "application/json" }),
       ...(csrfToken && { "x-csrf-token": csrfToken }),
     },
-    body: JSON.stringify(body ?? {}),
+    body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(json?.error?.message ?? "Could not reach the server");
-  return json.data;
+  if (res.status === 401 && path !== "/auth/login") window.location.assign("/login");
+  if (!res.ok) {
+    const fields = json?.error?.fields;
+    const detail = fields
+      ? Object.entries(fields)
+          .map(([name, message]) => `${name}: ${message}`)
+          .join(". ")
+      : null;
+    throw new Error(detail ?? json?.error?.message ?? "Could not reach the server");
+  }
+  return json;
 }
+
+export const apiRequest = request;
+export const apiPost = async (path, body, csrfToken) =>
+  (await request("POST", path, { body: body ?? {}, csrfToken })).data;

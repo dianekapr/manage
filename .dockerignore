@@ -7,4 +7,5 @@
 storage
 backups
 test-results
+test-results-images
 playwright-report

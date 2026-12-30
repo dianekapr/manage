@@ -14,14 +14,14 @@ Each step ends with lint, relevant tests, updated docs and a list of changed fil
 
 Deployment is built early so problems show up before there is much to debug.
 
-## Phase 1 — Operations
+## Phase 1 — Operations (done 2026-12-30)
 
 | Step | Work |
 |---|---|
 | 1.1 | Financial calculator and allocation, tests first |
 | 1.2 | UI foundation: theme, layout, navigation, table, form, currency, badge, empty state |
 | 1.3 | Catalog (members, units, eras, variants) |
-| 1.4 | Settings, market observations, sourcing with calculator |
+| 1.4 | Settings (fee presets moved to phase 2), market observations, sourcing with calculator |
 | 1.5 | Purchases and receiving |
 | 1.6 | Inventory, inspection, image upload |
 | 1.7 | Dashboard (inventory and purchasing figures), CSV export |
@@ -39,4 +39,4 @@ Market history chart, member and era performance, sell-through, sourcing convers
 
 ## Needed before phase 1.1
 
-The items marked **[A, confirm]** in [BUSINESS_RULES.md](BUSINESS_RULES.md). Phase 0 does not depend on them.
+The six defaults in [BUSINESS_RULES.md](BUSINESS_RULES.md) were approved on 2026-12-30.

@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 try {
@@ -22,6 +24,7 @@ export default defineConfig({
       DATABASE_URL: testUrl,
       APP_ORIGIN: "http://localhost:3200",
       LOG_LEVEL: "silent",
+      IMAGE_DIR: path.join(os.tmpdir(), "psm-test-images"),
     },
   },
 });

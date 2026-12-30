@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 0 built, 2026-12-29: auth, schema, deployment. Business modules, image handling and backup are still design only.
+Status: Phases 0 and 1 built (2026-12-30). Sales, finance and analytics are still design only.
 
 ## Overview
 
@@ -77,9 +77,9 @@ Package manager: npm workspaces (pnpm is not installed).
 
 ## Images
 
-1. Receive into a temporary file with a size limit (default 8 MB, configurable).
+1. Receive into memory with a size limit (default 8 MB, configurable); an interrupted upload writes nothing.
 2. Decode with `sharp` to verify the real content. Accept JPEG, PNG, WebP.
-3. Re-encode to a UUID filename. This removes EXIF data, including GPS location.
+3. Apply the camera orientation, shrink to at most 3000 px, and re-encode to a UUID filename. This removes EXIF data, including GPS location.
 4. Update the database; on failure delete the new file. Delete the old file only after commit.
 5. A maintenance script removes orphans left by a crash.
 
@@ -92,6 +92,12 @@ HEIC is not accepted.
 Compose services: `caddy`, `web`, `api`, `postgres`, `redis`, plus a one-shot `migrate` (`prisma migrate deploy`) that must succeed before `api` starts. All long-running services have health checks and restart policies. Volumes: database, images, Caddy data.
 
 Backup: `scripts/backup.sh` writes a `pg_dump` and an image archive with a shared timestamp; `scripts/restore.sh` restores both. Restore is tested into an empty stack. Copies on the same disk do not protect against disk loss, so keep one elsewhere.
+
+## Known warnings
+
+`pg` prints a deprecation warning about concurrent `client.query()` calls during tests. No application code runs queries concurrently inside a transaction; it appears to come from the Prisma adapter and should be rechecked before upgrading to `pg` 9.
+
+The UI uses its own small components rather than shadcn/ui.
 
 ## Testing
 

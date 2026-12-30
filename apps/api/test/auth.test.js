@@ -65,7 +65,7 @@ describe("authentication", () => {
     expect((await request(app).get("/api/inventory")).status).toBe(401);
     const agent = request.agent(app);
     await login(owner, agent);
-    expect((await agent.get("/api/inventory")).status).toBe(404);
+    expect((await agent.get("/api/finance")).status).toBe(404);
   });
 
   it("requires the CSRF token to log out, then invalidates the session", async () => {

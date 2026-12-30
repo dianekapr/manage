@@ -2,6 +2,12 @@ import { ZodError } from "zod";
 import { AppError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 
+const PRISMA_ERRORS = {
+  P2002: [409, "CONFLICT", "That record already exists"],
+  P2003: [409, "IN_USE", "This is linked to other records and cannot be changed that way"],
+  P2025: [404, "NOT_FOUND", "Record not found"],
+};
+
 export function notFound(req, res, next) {
   next(new AppError(404, "NOT_FOUND", "Not found"));
 }
@@ -19,6 +25,16 @@ export function errorHandler(err, req, res, next) {
     return res
       .status(err.status)
       .json({ error: { code: err.code, message: err.message, fields: err.fields } });
+  }
+  if (PRISMA_ERRORS[err.code]) {
+    const [status, code, message] = PRISMA_ERRORS[err.code];
+    return res.status(status).json({ error: { code, message } });
+  }
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ error: { code: "TOO_LARGE", message: "The file is too large" } });
+  }
+  if (err.name === "MulterError") {
+    return res.status(400).json({ error: { code: "BAD_UPLOAD", message: "Upload one image file" } });
   }
   if (err.type === "entity.parse.failed" || err.type === "entity.too.large") {
     return res

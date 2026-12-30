@@ -45,6 +45,7 @@ services:
       SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       TRUST_PROXY: "1"
+      IMAGE_DIR: /data/images
     volumes:
       - images:/data/images
     depends_on:

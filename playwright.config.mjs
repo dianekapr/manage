@@ -25,6 +25,7 @@ export default defineConfig({
         APP_ORIGIN: "http://localhost:3201",
         API_PORT: "4201",
         LOG_LEVEL: "warn",
+        IMAGE_DIR: "test-results-images",
       },
     },
     {

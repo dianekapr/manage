@@ -1,3 +1,4 @@
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
@@ -16,6 +17,7 @@ const schema = z
     SESSION_TTL_HOURS: z.coerce.number().positive().default(168),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     LOG_LEVEL: z.string().default("info"),
+    IMAGE_DIR: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.APP_ORIGIN.startsWith("https://"), {
     path: ["APP_ORIGIN"],
@@ -32,5 +34,10 @@ export const config = {
   sessionTtlMs: env.SESSION_TTL_HOURS * 60 * 60 * 1000,
   trustProxy: env.TRUST_PROXY,
   logLevel: env.LOG_LEVEL,
+  // Always absolute; a relative IMAGE_DIR is resolved from the repository root.
+  imageDir: path.resolve(
+    fileURLToPath(new URL("../../../", import.meta.url)),
+    env.IMAGE_DIR ?? "storage/photocard-images",
+  ),
   secureCookies: env.APP_ORIGIN.startsWith("https://"),
 };
