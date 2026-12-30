@@ -1,0 +1,43 @@
+{
+  "name": "photocard-shop-manager",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "owner:create": "npm run owner:create -w apps/api",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "predev:api": "prisma generate",
+    "pretest": "prisma generate",
+    "pretest:e2e": "prisma generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "pg": "^8.23.1",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
+  },
+  "dependencies": {
+    "prisma": "7.10.1"
+  }
+}

@@ -2,7 +2,7 @@
 
 Each step ends with lint, relevant tests, updated docs and a list of changed files, then a review before the next. No Git write operations.
 
-## Phase 0 — Foundation
+## Phase 0 — Foundation (done 2026-12-29)
 
 | Step | Work | Done when |
 |---|---|---|

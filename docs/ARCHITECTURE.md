@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proposed, 2026-12-29. Nothing below is built yet.
+Status: Phase 0 built, 2026-12-29: auth, schema, deployment. Business modules, image handling and backup are still design only.
 
 ## Overview
 
@@ -24,8 +24,8 @@ apps/api/src/      modules/<domain>/{routes,controller,service,validation}.js
 prisma/            schema.prisma, migrations/
 prisma.config.ts
 storage/photocard-images/    (development only; a volume in production)
-docs/  e2e/  scripts/
-docker-compose.yml  Caddyfile  .env.example
+docs/  e2e/  scripts/ (backup, later)
+docker-compose.yml  docker-compose.dev.yml  Dockerfile  Caddyfile  .env.example
 ```
 
 Modules: auth, dashboard, catalog, sourcing, market, purchases, inventory, orders, finance, analytics, settings.
@@ -34,7 +34,7 @@ Deviations from the specified layout:
 
 - `prisma.config.ts` sits at the repository root, where Prisma looks by default. Inside `prisma/` every command would need `--config`.
 - It is the only TypeScript file; it is tool configuration and follows the Prisma 7 convention.
-- `e2e/` and `scripts/` are added for Playwright, backup/restore and owner setup.
+- `e2e/` and `scripts/` are added for Playwright and backup/restore. Owner setup lives in `apps/api/src/cli/` so it ships in the API image.
 
 ## Versions
 
@@ -56,7 +56,7 @@ Package manager: npm workspaces (pnpm is not installed).
 
 **Prisma client generator:** `prisma-client-js`. Prisma 7's newer `prisma-client` generator emits TypeScript, which would break the JavaScript-only rule. `prisma-client-js` was checked to generate plain JavaScript on 7.10.1. It is the older generator, so a future major upgrade would need to revisit this.
 
-**Known audit findings:** `npm audit` on Prisma 7.10.1 reports 4 high findings through the Prisma CLI's dependencies (`effect`, `mysql2`). They are in migration tooling, not request handling, and MySQL is unused. npm's offered fix is Prisma 8. Plan: keep 7, try package overrides in phase 0, keep the CLI out of the API's request path.
+**Audit overrides:** Prisma 7.10.1's CLI depended on vulnerable `effect` and `mysql2` releases (4 high findings). `overrides` in the root `package.json` raise both; `npm audit` then reported 0, and generate, migrate and tests still passed. Remove the overrides once Prisma ships fixed versions.
 
 ## API conventions
 

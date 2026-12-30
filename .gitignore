@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next-*/
+.env
+.env.*
+!.env.example
+storage/photocard-images/*
+!storage/photocard-images/.gitkeep
+backups/
+test-results/
+playwright-report/
+coverage/
+*.log
+.DS_Store

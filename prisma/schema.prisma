@@ -1,4 +1,4 @@
-// DRAFT for owner review. No migration has been created in this repository yet.
+// DRAFT for owner review; the initial migration can still be replaced.
 // The project specification mentions a supplied schema, but none was included,
 // so this model was derived from the requirements. See docs/DATABASE.md.
 // Money is whole rupiah: Decimal(14,0). Constraints Prisma cannot express are

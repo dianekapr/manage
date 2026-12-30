@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Retro archive meets business tool. */
+@theme {
+  --color-cream: #f7f0e3;
+  --color-paper: #fffaf0;
+  --color-line: #e0d2bb;
+  --color-cocoa: #3b2418;
+  --color-muted: #6f5a4b;
+  --color-wine: #6d1f33;
+  --color-cherry: #b3203a;
+  --color-dusk: #4f6b7d;
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+}
+
+body {
+  @apply bg-cream text-cocoa antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-dusk);
+  outline-offset: 2px;
+}
