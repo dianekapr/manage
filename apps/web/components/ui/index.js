@@ -90,6 +90,8 @@ const STATUS_TONE = {
   BUY: "good", AVAILABLE: "good", RECEIVED: "good",
   NEGOTIATE: "warn", REVIEW: "info", PARTIALLY_RECEIVED: "warn", INCOMING: "info", ORDERED: "info",
   SKIP: "bad", DAMAGED: "bad", CANCELLED: "bad",
+  CONFIRMED: "info", SHIPPED: "warn", COMPLETED: "good", REFUNDED: "bad",
+  RETURNED: "warn", PAID: "good", ON_HOLD: "warn", PENDING: "info",
 };
 
 export const Badge = ({ value, children }) => (

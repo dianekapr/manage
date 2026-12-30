@@ -11,8 +11,8 @@ const NAV = [
   ["Catalog", "/catalog"],
   ["Purchases", "/purchases"],
   ["Inventory", "/inventory"],
-  ["Sales & Orders", null, "Phase 2"],
-  ["Finance", null, "Phase 2"],
+  ["Sales & Orders", "/orders"],
+  ["Finance", "/finance"],
   ["Market Analytics", null, "Phase 3"],
   ["Settings", "/settings"],
 ];

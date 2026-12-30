@@ -284,6 +284,7 @@ model InventoryItem {
   receivedDate             DateTime        @db.Date
   listedAt                 DateTime?
   soldAt                   DateTime?
+  writtenOffAt             DateTime?       @db.Date
   createdAt                DateTime        @default(now())
   updatedAt                DateTime        @updatedAt
   cardVariant              CardVariant     @relation(fields: [cardVariantId], references: [id], onDelete: Restrict)

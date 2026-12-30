@@ -78,7 +78,7 @@ Receiving an item creates its inventory item in the same transaction. A unique c
 - Purchase price and HPP are never edited after creation.
 - **[A]** SKU format `PC-000001`, never reused.
 
-**Write-off [A]:** moving a card to CANCELLED removes it from stock and inventory value. No expense or loss is recorded automatically; Phase 2 should decide how write-offs affect profit.
+**Write-off [A]:** moving a card to CANCELLED removes it from stock and inventory value, and its HPP is deducted from business profit on the write-off date.
 
 ## Orders
 
@@ -104,6 +104,9 @@ roi       = netProfit / hppAtSale * 100
 - **[A]** Shipping paid by the buyer is pass-through and not part of revenue.
 - Snapshots are written at completion. A completed order's money fields are read-only; only payout status and notes can change.
 - Fee presets only pre-fill new orders.
+- **[A]** A preset has a marketplace fee percentage (of revenue, rounded half-up to whole rupiah), a payment fee and a packaging cost, per channel.
+- **[A]** Completion and refund dates are business dates chosen by the owner: not in the future, completion not before the order date, refund not before completion.
+- **[A]** Cancelling an order records no cost. Money already spent on it (for example shipping) is entered as an expense.
 
 **Refunds [A, confirmed]:** full refunds only. A refunded order leaves realized revenue and profit. The fees and costs you did not get back are entered as `refundLoss` and deducted in the month of the refund. This means the original month's totals change after a refund.
 
@@ -116,6 +119,7 @@ roi       = netProfit / hppAtSale * 100
 ```
 businessProfit = sum(netProfit of COMPLETED orders)
                  - sum(expenses not covered, not voided) - sum(refundLoss)
+                 - sum(HPP of written-off cards)
 ```
 
 ## Metrics

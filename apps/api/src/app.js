@@ -8,8 +8,10 @@ import { checkOrigin, requireAuth, requireCsrf } from "./middleware/security.js"
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import catalogRoutes from "./modules/catalog/catalog.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import financeRoutes from "./modules/finance/finance.routes.js";
 import inventoryRoutes from "./modules/inventory/inventory.routes.js";
 import marketRoutes from "./modules/market/market.routes.js";
+import ordersRoutes from "./modules/orders/orders.routes.js";
 import purchasesRoutes from "./modules/purchases/purchases.routes.js";
 import settingsRoutes from "./modules/settings/settings.routes.js";
 import sourcingRoutes from "./modules/sourcing/sourcing.routes.js";
@@ -40,8 +42,10 @@ export function createApp() {
 
   app.use("/api/catalog", catalogRoutes);
   app.use("/api/dashboard", dashboardRoutes);
+  app.use("/api/finance", financeRoutes);
   app.use("/api/inventory", inventoryRoutes);
   app.use("/api/market", marketRoutes);
+  app.use("/api/orders", ordersRoutes);
   app.use("/api/purchases", purchasesRoutes);
   app.use("/api/settings", settingsRoutes);
   app.use("/api/sourcing", sourcingRoutes);

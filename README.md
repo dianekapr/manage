@@ -2,7 +2,7 @@
 
 Private, single-owner management app for an official photocard resale business.
 
-**Status:** Phases 0 and 1: catalog, market research, sourcing, purchases, inventory with images, dashboard, CSV export and backups. Sales, finance and analytics are not built yet. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+**Status:** Phases 0 to 2: catalog, market research, sourcing, purchases, inventory with images, sales orders, expenses, profit figures, dashboard, CSV export and backups. Market analytics is not built yet. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Requirements
 

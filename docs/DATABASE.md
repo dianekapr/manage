@@ -18,6 +18,7 @@ Expense, BusinessSetting, NumberSequence   (standalone)
 
 - **Money** is `Decimal(14,0)`; ROI is `Decimal(12,2)`.
 - **Deletes** of business records are restricted by foreign keys. Cancel or void instead. Cascades exist only for sessions and member–unit links.
+- **Write-offs:** `InventoryItem.writtenOffAt` dates the loss (second migration).
 - **Snapshots:** inventory keeps its cost fields; orders store `hppAtSale`, `revenue`, `netProfit`, `roi` and each fee.
 - **Card duplicates** are blocked by a normalised `dedupeKey`, because a unique index over nullable member/unit columns would not catch them.
 - **Seller** is a text field; there is no Seller entity.

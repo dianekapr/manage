@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phases 0 and 1 built (2026-12-30). Sales, finance and analytics are still design only.
+Status: Phases 0 to 2 built (2026-12-30). Analytics is still design only.
 
 ## Overview
 

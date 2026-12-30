@@ -29,9 +29,9 @@ Deployment is built early so problems show up before there is much to debug.
 
 Backup moves up from phase 3: it should exist before real data is entered.
 
-## Phase 2 — Sales and finance
+## Phase 2 — Sales and finance (done 2026-12-30)
 
-Orders and state transitions; completion snapshots; refunds; payout status; expenses; finance dashboard; aging. Ends with the full end-to-end flow from the specification.
+Orders and state transitions; completion snapshots; refunds; payout status; fee presets; expenses; finance dashboard; aging. Ends with the full end-to-end flow from the specification.
 
 ## Phase 3 — Analytics and refinement
 

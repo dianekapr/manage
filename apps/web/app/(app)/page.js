@@ -29,9 +29,14 @@ export default function DashboardPage() {
             <StatCard title="Reserved" value={count("RESERVED")} />
             <StatCard title="Sold" value={count("SOLD")} />
           </div>
-          <p className="text-sm text-muted">Sales, profit and expense figures arrive with Phase 2.</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard title="Sales revenue" value={formatIDR(data.sales.revenue)} hint="Completed orders" />
+            <StatCard title="Profit on orders" value={formatIDR(data.sales.orderNetProfit)} />
+            <StatCard title="Business profit" value={formatIDR(data.sales.businessProfit)} hint="After expenses and losses" />
+            <StatCard title="Pending orders" value={data.sales.pendingOrders} />
+          </div>
 
-          <Section title="Spending period">
+          <Section title="Period for spending and sales">
             <div className="grid gap-3 sm:grid-cols-2 lg:w-1/2">
               <Field label="From" type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
               <Field label="To" type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
@@ -45,6 +50,30 @@ export default function DashboardPage() {
                 { header: "Age", cell: (r) => r.label },
                 { header: "Cards", align: "right", cell: (r) => r.count },
                 { header: "HPP", align: "right", cell: (r) => <Money value={r.value} /> },
+              ]}
+            />
+          </Section>
+
+          <Section title="Oldest unsold cards">
+            <DataTable
+              rows={data.oldestStock}
+              columns={[
+                { header: "SKU", cell: (r) => <Link className="underline" href={`/inventory/${r.id}`}>{r.sku}</Link> },
+                { header: "Card", cell: (r) => cardTitle(r.cardVariant) },
+                { header: "Age", align: "right", cell: (r) => `${r.ageDays} d` },
+                { header: "HPP", align: "right", cell: (r) => <Money value={r.hpp} /> },
+              ]}
+            />
+          </Section>
+
+          <Section title="Recent orders">
+            <DataTable
+              rows={data.recentOrders}
+              columns={[
+                { header: "Number", cell: (r) => <Link className="underline" href={`/orders/${r.id}`}>{r.orderNumber}</Link> },
+                { header: "Card", cell: (r) => r.inventoryItem.sku },
+                { header: "Price", align: "right", cell: (r) => <Money value={r.sellingPrice} /> },
+                { header: "Status", cell: (r) => <Badge value={r.status} /> },
               ]}
             />
           </Section>

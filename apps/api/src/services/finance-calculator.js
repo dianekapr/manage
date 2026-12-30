@@ -126,3 +126,29 @@ export function evaluateSourcing(input, settings, today) {
       : null,
   };
 }
+
+/** A percentage of an amount, rounded half-up to whole rupiah. */
+export const percentOf = (amount, pct) =>
+  money(amount).times(pct).dividedBy(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+
+export const SELLING_COSTS = [
+  "marketplaceFee",
+  "paymentFee",
+  "packagingCost",
+  "shippingSubsidy",
+  "otherSellingCost",
+];
+
+/** Revenue, profit and ROI of one order. */
+export function orderResult(order, hpp) {
+  const revenue = money(order.sellingPrice).minus(money(order.discount));
+  const netProfit = revenue.minus(money(hpp)).minus(sum(SELLING_COSTS.map((key) => order[key])));
+  return { revenue, netProfit, roi: roi(netProfit, hpp) };
+}
+
+export const businessProfit = ({ orderNetProfit, expenses, refundLosses, writeOffs }) =>
+  money(orderNetProfit).minus(money(expenses)).minus(money(refundLosses)).minus(money(writeOffs));
+
+/** Whole rupiah, rounded half-up; null when there is nothing to average. */
+export const average = (total, count) =>
+  count ? money(total).dividedBy(count).toDecimalPlaces(0, Decimal.ROUND_HALF_UP) : null;

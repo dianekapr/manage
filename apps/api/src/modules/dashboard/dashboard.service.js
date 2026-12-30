@@ -2,6 +2,7 @@ import { db } from "../../services/db.js";
 import { money } from "../../services/finance-calculator.js";
 import { daysSince } from "../../utils/date.js";
 import { cardInclude } from "../catalog/catalog.service.js";
+import { getSummary } from "../finance/finance.service.js";
 
 const HELD = { notIn: ["SOLD", "CANCELLED"] };
 const BUCKETS = [
@@ -11,9 +12,9 @@ const BUCKETS = [
   ["90+ days", Infinity],
 ];
 
-/** `from`/`to` apply to purchase spending only; stock figures are as of now. */
+/** `from`/`to` apply to spending and sales figures; stock figures are as of now. */
 export async function getDashboard({ from, to }) {
-  const [byStatus, value, awaiting, spending, candidates, purchases, held] = await Promise.all([
+  const [byStatus, value, awaiting, spending, candidates, purchases, held, sales, orders] = await Promise.all([
     db.inventoryItem.groupBy({ by: ["status"], _count: true }),
     db.inventoryItem.aggregate({ where: { status: HELD }, _sum: { hpp: true } }),
     db.purchaseItem.count({
@@ -39,7 +40,17 @@ export async function getDashboard({ from, to }) {
       include: { cardVariant: { include: cardInclude } },
     }),
     db.purchase.findMany({ take: 5, orderBy: { createdAt: "desc" } }),
-    db.inventoryItem.findMany({ where: { status: HELD }, select: { receivedDate: true, hpp: true } }),
+    db.inventoryItem.findMany({
+      where: { status: HELD },
+      orderBy: [{ receivedDate: "asc" }, { sku: "asc" }],
+      select: { id: true, sku: true, receivedDate: true, hpp: true, cardVariant: { include: cardInclude } },
+    }),
+    getSummary({ from, to }),
+    db.order.findMany({
+      take: 5,
+      orderBy: { createdAt: "desc" },
+      include: { inventoryItem: { select: { sku: true } } },
+    }),
   ]);
 
   const counts = Object.fromEntries(byStatus.map((g) => [g.status, g._count]));
@@ -59,5 +70,13 @@ export async function getDashboard({ from, to }) {
     aging,
     recentCandidates: candidates,
     recentPurchases: purchases,
+    recentOrders: orders,
+    oldestStock: held.slice(0, 5).map((item) => ({ ...item, ageDays: daysSince(item.receivedDate) })),
+    sales: {
+      pendingOrders: sales.pendingOrders,
+      revenue: sales.revenue,
+      orderNetProfit: sales.orderNetProfit,
+      businessProfit: sales.businessProfit,
+    },
   };
 }

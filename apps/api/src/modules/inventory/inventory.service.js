@@ -1,6 +1,6 @@
 import { db } from "../../services/db.js";
 import { audit, conflict, found } from "../../services/records.js";
-import { daysSince } from "../../utils/date.js";
+import { daysSince, today } from "../../utils/date.js";
 import { contains, orderBy, paginate } from "../../utils/list.js";
 import { cardInclude, cardSearch } from "../catalog/catalog.service.js";
 
@@ -21,6 +21,10 @@ export async function getItem(id) {
       ...include,
       purchaseItem: {
         include: { purchase: { select: { id: true, purchaseNumber: true, sellerName: true } } },
+      },
+      orders: {
+        select: { id: true, orderNumber: true, status: true },
+        orderBy: { createdAt: "desc" },
       },
     },
   });
@@ -95,5 +99,9 @@ const MANUAL = {
 export const setStatus = (userId, id, { status }) =>
   change(userId, id, MANUAL[status], "STATUS", (before) => {
     if (status === "AVAILABLE" && !before.condition) throw conflict("Inspect the card first");
-    return { status, ...(status !== "AVAILABLE" && { listedAt: null, listingPrice: null }) };
+    return {
+      status,
+      ...(status !== "AVAILABLE" && { listedAt: null, listingPrice: null }),
+      ...(status === "CANCELLED" && { writtenOffAt: today() }),
+    };
   });

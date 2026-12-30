@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ImageUploader } from "@/components/image-uploader";
-import { Badge, Button, ConfirmButton, ErrorText, Field, Money, PageHeader, Section } from "@/components/ui";
+import { Badge, Button, ConfirmButton, ErrorText, Field, LinkButton, Money, PageHeader, Section } from "@/components/ui";
 import { cardTitle, CONDITIONS, formatDate, label } from "@/lib/format";
 import { useAction, useApi } from "@/lib/use-api";
 
@@ -40,7 +40,7 @@ function Editor({ item, onDone }) {
             {item.status === "DAMAGED" && <Button variant="secondary" onClick={() => action.run("POST", `${url}/status`, { status: "AVAILABLE" }, onDone)}>Back to available</Button>}
           </>
         )}
-        <ConfirmButton title="Write off this card?" message="It leaves stock and inventory value for good. No expense is recorded automatically." onConfirm={() => action.run("POST", `${url}/status`, { status: "CANCELLED" }, onDone)}>
+        <ConfirmButton title="Write off this card?" message="It leaves stock for good, and its HPP is deducted from this month's business profit." onConfirm={() => action.run("POST", `${url}/status`, { status: "CANCELLED" }, onDone)}>
           Write off
         </ConfirmButton>
       </div>
@@ -69,6 +69,7 @@ export default function InventoryItemPage() {
     <div className="space-y-4">
       <PageHeader title={item.sku}>
         <Badge value={item.status} />
+        {item.status === "AVAILABLE" && <LinkButton href={`/orders/new?item=${item.id}`}>Create order</LinkButton>}
       </PageHeader>
       <Section>
         <div className="flex flex-wrap gap-6">
@@ -84,6 +85,18 @@ export default function InventoryItemPage() {
           <ImageUploader title="Back" path={`/inventory/${id}/images/back`} exists={item.hasBack} onChange={reload} />
         </div>
       </Section>
+      {item.orders.length > 0 && (
+        <Section title="Orders">
+          <ul className="space-y-1 text-sm">
+            {item.orders.map((o) => (
+              <li key={o.id}>
+                <Link className="mr-2 underline" href={`/orders/${o.id}`}>{o.orderNumber}</Link>
+                <Badge value={o.status} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {!["SOLD", "CANCELLED", "RESERVED"].includes(item.status) && <Editor key={item.updatedAt} item={item} onDone={reload} />}
     </div>
   );
