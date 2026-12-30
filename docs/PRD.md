@@ -12,7 +12,7 @@ It is separate from the Collection Archive application: its own repository, data
 
 ## User
 
-One owner. No public registration, no customer accounts, no roles.
+One owner. No public registration, no customer accounts, no roles. Outside production, the login page can create that first owner; in production only the command line can.
 
 ## Goals
 

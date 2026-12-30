@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "../services/db.js";
 import { hashPassword } from "../utils/password.js";
 
-const MIN_PASSWORD = 12;
+const MIN_PASSWORD = 5;
 
 async function prompt() {
   if (!process.stdin.isTTY) {

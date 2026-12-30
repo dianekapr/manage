@@ -16,7 +16,7 @@ npm install
 npm run dev:db            # PostgreSQL on 127.0.0.1:5450, Redis on 6390
 npm run db:generate
 npm run db:deploy
-npm run owner:create      # once; password of at least 12 characters
+npm run owner:create      # optional locally: the login page offers account creation while none exists
 npm run dev:api           # terminal 1
 npm run dev:web           # terminal 2, then open http://localhost:3200
 ```

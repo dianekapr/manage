@@ -8,10 +8,21 @@ const cookieOptions = () => ({
   path: "/",
 });
 
-export async function login(req, res) {
-  const { token, csrfToken, expiresAt, user } = await service.login(req.body);
+function startSession(res, { token, csrfToken, expiresAt, user }) {
   res.cookie(service.SESSION_COOKIE, token, { ...cookieOptions(), expires: expiresAt });
   res.json({ data: { user, csrfToken } });
+}
+
+export async function login(req, res) {
+  startSession(res, await service.login(req.body));
+}
+
+export async function setupStatus(req, res) {
+  res.json({ data: { needed: await service.setupAllowed() } });
+}
+
+export async function setup(req, res) {
+  startSession(res, await service.createFirstOwner(req.body));
 }
 
 export function me(req, res) {

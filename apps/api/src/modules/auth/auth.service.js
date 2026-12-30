@@ -46,3 +46,24 @@ export async function findSession(token) {
 }
 
 export const logout = (sessionId) => db.session.deleteMany({ where: { id: sessionId } });
+
+/**
+ * First-owner setup from the browser, for local use only. In production the
+ * account is made with the command line, so a fresh server cannot be claimed
+ * by whoever reaches it first.
+ */
+export const setupAllowed = async () =>
+  config.env !== "production" && (await db.user.count()) === 0;
+
+export async function createFirstOwner({ email, password }) {
+  const passwordHash = await hashPassword(password);
+  await db.$transaction(async (tx) => {
+    // Two submissions at once must not create two owners.
+    await tx.$executeRaw`LOCK TABLE "User" IN EXCLUSIVE MODE`;
+    if (config.env === "production" || (await tx.user.count()) > 0) {
+      throw new AppError(403, "SETUP_CLOSED", "Account setup is not available");
+    }
+    await tx.user.create({ data: { email, passwordHash } });
+  });
+  return login({ email, password });
+}

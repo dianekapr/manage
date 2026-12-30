@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { config } from "../src/config.js";
 import { db } from "../src/services/db.js";
 import { hashPassword } from "../src/utils/password.js";
 
@@ -97,9 +98,43 @@ describe("owner setup script", () => {
 
   it("creates one owner and refuses a second", async () => {
     await db.user.deleteMany();
-    expect(() => run("a@example.com\nshort\n")).toThrow();
+    expect(() => run("a@example.com\nabcd\n")).toThrow();
     run("a@example.com\na-long-enough-password\n");
     expect(() => run("b@example.com\na-long-enough-password\n")).toThrow(/already exists/);
     expect(await db.user.count()).toBe(1);
+  });
+});
+
+describe("first owner setup", () => {
+  const setup = (body) => request(app).post("/api/auth/setup").set("Origin", ORIGIN).send(body);
+  const needed = async () => (await request(app).get("/api/auth/setup")).body.data.needed;
+
+  it("is closed once an owner exists", async () => {
+    expect(await needed()).toBe(false);
+    expect((await setup({ email: "second@example.com", password: "another-long-password" })).status).toBe(403);
+    expect(await db.user.count()).toBe(1);
+  });
+
+  it("creates exactly one owner and signs them in", async () => {
+    await db.auditLog.deleteMany();
+    await db.user.deleteMany();
+    expect(await needed()).toBe(true);
+    expect((await setup({ ...owner, password: "abcd" })).status).toBe(400);
+    const results = await Promise.all([setup(owner), setup({ ...owner, email: "other@example.com" })]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 403]);
+    expect(results.find((r) => r.status === 200).headers["set-cookie"][0]).toContain("psm_session=");
+    expect(await db.user.count()).toBe(1);
+  });
+
+  it("is closed in production", async () => {
+    await db.auditLog.deleteMany();
+    await db.user.deleteMany();
+    config.env = "production";
+    try {
+      expect(await needed()).toBe(false);
+      expect((await setup(owner)).status).toBe(403);
+    } finally {
+      config.env = "test";
+    }
   });
 });
